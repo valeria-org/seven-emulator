@@ -1,0 +1,14 @@
+name: CLA request
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+
+permissions: {}
+
+jobs:
+  request:
+    if: github.repository_owner == 'valeria-org' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "The default branch CLA workflow will check the pull request."

@@ -1,0 +1,43 @@
+name: CLA
+on:
+  workflow_run:
+    workflows: ["CLA request"]
+    types: [completed]
+  issue_comment:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+    inputs:
+      pull_number:
+        description: Open pull request number, or leave empty to check all open pull requests
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+# Serialize comment updates and re-read the current PR head in each run.
+concurrency:
+  group: valeria-cla
+  queue: max
+
+jobs:
+  verify:
+    if: >-
+      github.repository_owner == 'valeria-org' && github.event.repository.private == false &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name != 'issue_comment' ||
+        (github.event.issue.pull_request &&
+         (github.event.action != 'created' ||
+          contains(github.event.comment.body, 'Exclusive Contributor Licence') ||
+          contains(github.event.comment.body, '/cla-confirm') ||
+          github.event.comment.body == '/cla-recheck')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check contributor licence
+        uses: valeria-org/.github/cla@b00fded7cdaba331419d77508f07e9ba26d48244
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AGREEMENT_REF: 464e2dd4a56d4b18e1152f6363aeb16cd93ad9ca
