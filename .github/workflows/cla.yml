@@ -13,7 +13,8 @@ on:
         type: string
 
 permissions:
-  contents: read
+  # The pinned verifier creates receipts on its own branch. Never check out PR code here.
+  contents: write
   pull-requests: write
   statuses: write
 
@@ -31,13 +32,11 @@ jobs:
         (github.event.issue.pull_request &&
          (github.event.action != 'created' ||
           contains(github.event.comment.body, 'Exclusive Contributor Licence') ||
-          contains(github.event.comment.body, '/cla-confirm') ||
           github.event.comment.body == '/cla-recheck')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check contributor licence
-        uses: valeria-org/.github/cla@b00fded7cdaba331419d77508f07e9ba26d48244
+        uses: valeria-org/.github/cla@77f276a26d05a828000913112bde24a382cce29a
         env:
           GH_TOKEN: ${{ github.token }}
-          AGREEMENT_REF: 464e2dd4a56d4b18e1152f6363aeb16cd93ad9ca
